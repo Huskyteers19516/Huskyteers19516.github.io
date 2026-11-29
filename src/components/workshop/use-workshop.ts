@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { withSiteParam } from "../../lib/portal-json";
 import {
     parseWorkshop,
     portalResolver,
@@ -22,7 +23,7 @@ const REQUEST_TIMEOUT_MS = 20_000;
 export function portalFetcher(portalUrl: string): WorkshopFetcher {
     const endpoint = `${portalUrl.replace(/\/+$/, "")}/api/public/workshop`;
     return async (signal) => {
-        const res = await fetch(endpoint, {
+        const res = await fetch(withSiteParam(endpoint), {
             signal,
             mode: "cors",
             credentials: "omit",

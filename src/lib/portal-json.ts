@@ -88,3 +88,32 @@ export class PortalHttpError extends Error {
         this.status = status;
     }
 }
+
+/** The page's origin ("https://www.huskyteers19516.com"), or null outside a browser. */
+function pageOrigin(): string | null {
+    try {
+        return typeof location === "undefined" ? null : location.origin;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * `url` plus `site=<this page's origin>`. Every JSON request to the portal
+ * goes through this.
+ *
+ * The site is served at several addresses (www.huskyteers19516.com,
+ * huskyteers19516.com, huskyteers19516.github.io). The portal names the one
+ * that asked in Access-Control-Allow-Origin, but its CDN (Vercel) keeps one
+ * copy per URL and ignores `Vary: Origin`. Without this param, a copy made
+ * for one address would be served to the others, and the browser would block
+ * it. With the origin in the URL, each address gets its own copies.
+ */
+export function withSiteParam(
+    url: string,
+    origin: string | null = pageOrigin(),
+): string {
+    if (!origin) return url;
+    const sep = url.includes("?") ? "&" : "?";
+    return `${url}${sep}site=${encodeURIComponent(origin)}`;
+}

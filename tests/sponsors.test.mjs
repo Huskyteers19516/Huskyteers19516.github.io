@@ -3,7 +3,7 @@
 // `npm test`.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { day, httpUrl, text } from "../src/lib/portal-json.ts";
+import { day, httpUrl, text, withSiteParam } from "../src/lib/portal-json.ts";
 import {
     formatYears,
     logoUrl,
@@ -60,6 +60,22 @@ describe("portal-json", () => {
         assert.equal(text("  Lumen   Labs \n"), "Lumen Labs");
         assert.equal(text("   "), null);
         assert.equal(text("abcdef", 3), "abc");
+    });
+
+    it("withSiteParam gives each site address its own portal URL (the CDN ignores Vary: Origin)", () => {
+        const feed = `${PORTAL}/api/public/progress?t=42`;
+        const www = withSiteParam(feed, "https://www.huskyteers19516.com");
+        const pages = withSiteParam(feed, "https://huskyteers19516.github.io");
+        assert.equal(www, `${feed}&site=https%3A%2F%2Fwww.huskyteers19516.com`);
+        assert.equal(pages, `${feed}&site=https%3A%2F%2Fhuskyteers19516.github.io`);
+        assert.notEqual(www, pages);
+        assert.equal(
+            withSiteParam(`${PORTAL}/api/public/workshop`, "http://localhost:4321"),
+            `${PORTAL}/api/public/workshop?site=http%3A%2F%2Flocalhost%3A4321`,
+        );
+        // No page (Node, these tests): the URL stays as it was.
+        assert.equal(withSiteParam(feed, null), feed);
+        assert.equal(withSiteParam(feed), feed);
     });
 });
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PortalHttpError } from "../../lib/portal-json";
+import { PortalHttpError, withSiteParam } from "../../lib/portal-json";
 import { readJson } from "./types";
 
 /** Fetches one raw (unvalidated) payload. */
@@ -49,6 +49,8 @@ const WAKE_DEBOUNCE_MS = 4_000;
  * bucket in the URL keeps every visitor on one shared CDN entry per window
  * while making sure the browser never hands back an older answer from its
  * own cache. No request cache headers are sent, so the CDN is never bypassed.
+ * The page's origin is in the URL too (withSiteParam), so each address the
+ * site is served at gets its own CDN copies.
  * A non-2xx answer throws a PortalHttpError carrying the status.
  */
 export function portalJsonFetcher(
@@ -59,7 +61,7 @@ export function portalJsonFetcher(
     const endpoint = `${portalUrl.replace(/\/+$/, "")}${path}`;
     return async (signal) => {
         const bucket = Math.floor(Date.now() / bucketMs);
-        const res = await fetch(`${endpoint}?t=${bucket}`, {
+        const res = await fetch(withSiteParam(`${endpoint}?t=${bucket}`), {
             signal,
             mode: "cors",
             credentials: "omit",
